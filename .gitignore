@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+*.pem
+*.ppk
+*.key
+models/
+data/raw_documents.jsonl
+data/chunks.jsonl
+data/embeddings.npy
+data/index_meta.json
+

@@ -1,0 +1,2 @@
+# Dependencies for rag_core.py and test_rag.py.
+torch

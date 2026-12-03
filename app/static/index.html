@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Retrieval-Augmented QA System</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, system-ui, sans-serif; color: #13294b; background: #f7f8fa; }
+      main { max-width: 860px; margin: 3rem auto; padding: 0 1.2rem; }
+      h1 { margin-bottom: .25rem; } .subtle { color: #52616b; }
+      form, .card { background: white; border: 1px solid #d7dde3; border-radius: 12px; padding: 1.1rem; box-shadow: 0 2px 9px #13294b10; }
+      textarea { box-sizing: border-box; width: 100%; min-height: 82px; padding: .7rem; font: inherit; border: 1px solid #b8c4ce; border-radius: 7px; }
+      .options { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; margin-top: .8rem; } label { display: grid; gap: .3rem; font-size: .9rem; } select, button { font: inherit; padding: .48rem .65rem; border-radius: 6px; border: 1px solid #aebbc6; } button { background: #cc0000; color: white; border: 0; cursor: pointer; font-weight: 650; }
+      #result { margin-top: 1rem; display: none; } #answer { font-size: 1.12rem; color: #111; white-space: pre-wrap; } .source { border-top: 1px solid #e5e9ed; padding: .75rem 0; } a { color: #0055a5; } code { background: #edf1f4; padding: .1rem .25rem; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Retrieval-Augmented QA System</h1>
+      <p class="subtle">Ask a question about the University of Utah. Choose a retriever and an answer mode to explore the source passages.</p>
+      <form id="ask-form">
+        <label>Question <textarea id="question" required placeholder="What was the University of Utah called when it was founded?"></textarea></label>
+        <div class="options">
+          <label>Retriever <select id="retrieval"><option value="dense">Dense</option><option value="bm25">BM25</option><option value="hybrid">Hybrid</option></select></label>
+          <label>Answerer <select id="answer-mode"><option value="generate">Generate (Qwen)</option><option value="extract">Extract (DistilBERT)</option></select></label>
+          <label>Top chunks <select id="top-k"><option>1</option><option>3</option><option selected>5</option><option>10</option></select></label>
+          <button>Ask</button>
+        </div>
+      </form>
+      <section id="result" class="card"><h2>Answer</h2><div id="answer"></div><h2>Retrieved evidence</h2><div id="sources"></div></section>
+    </main>
+    <script>
+      const form = document.querySelector('#ask-form');
+      form.addEventListener('submit', async event => {
+        event.preventDefault(); const button = form.querySelector('button'); button.disabled = true; button.textContent = 'Searching…';
+        const response = await fetch('/api/ask', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({question: question.value, retrieval_mode: retrieval.value, answer_mode: document.querySelector('#answer-mode').value, top_k: Number(document.querySelector('#top-k').value)})});
+        const payload = await response.json(); button.disabled = false; button.textContent = 'Ask';
+        if (!response.ok) { alert(payload.detail || 'Request failed'); return; }
+        document.querySelector('#answer').textContent = payload.answer;
+        const sources = document.querySelector('#sources'); sources.replaceChildren();
+        payload.sources.forEach(source => {
+          const article = document.createElement('article'); article.className = 'source';
+          const heading = document.createElement('strong'); heading.textContent = `${source.rank}. ${source.title}`;
+          const score = document.createElement('span'); score.className = 'subtle'; score.textContent = ` (${source.score})`;
+          const link = document.createElement('a'); link.href = source.url; link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = source.url;
+          const excerpt = document.createElement('p'); excerpt.textContent = source.excerpt;
+          article.append(heading, score, document.createElement('br'), link, excerpt); sources.append(article);
+        });
+        document.querySelector('#result').style.display = 'block';
+      });
+    </script>
+  </body>
+</html>
+

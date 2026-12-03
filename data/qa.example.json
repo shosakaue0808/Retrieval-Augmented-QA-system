@@ -1,0 +1,12 @@
+[
+  {
+    "question": "What was the University of Utah called when it was founded?",
+    "answers": ["University of Deseret"],
+    "source_url": "https://en.wikipedia.org/wiki/University_of_Utah"
+  },
+  {
+    "question": "What is the University of Utah women's gymnastics team known as?",
+    "answers": ["Red Rocks"],
+    "source_url": "https://en.wikipedia.org/wiki/Utah_Utes"
+  }
+]

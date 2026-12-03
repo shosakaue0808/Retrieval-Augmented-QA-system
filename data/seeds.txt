@@ -1,0 +1,8 @@
+# Start small; the collector only follows links that remain on these topic domains.
+https://en.wikipedia.org/wiki/University_of_Utah
+https://en.wikipedia.org/wiki/Utah_Utes
+https://en.wikipedia.org/wiki/Rice%E2%80%93Eccles_Stadium
+https://en.wikipedia.org/wiki/Salt_Lake_City
+https://www.utah.edu/
+https://www.cs.utah.edu/
+https://attheu.utah.edu/
